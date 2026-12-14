@@ -1,37 +1,46 @@
-# Choir Lyrics
+# Christmas Recital programme
 
-A simple website that shows the choir's lyrics PDFs. Pages are drawn sharp at the width of the
-screen, so they're easy to read on a phone, and you can scroll through every page.
+A one-page website showing the recital's songs in running order, with who sings each one.
+Built for phones: families can see what's next and search for their child's name.
 
-## Adding or changing lyrics
+## Changing the songs
 
-**Put PDF files in the [`pdfs/`](pdfs/) folder.** That's the only step. Every PDF there appears
-on the site, with its file name as the song title. See [`pdfs/README.md`](pdfs/README.md) for
-naming tips (ordering, subfolders).
+**Everything on the page comes from [`songs.txt`](songs.txt).** To edit it on github.com:
 
-To remove a song, delete its PDF. To replace one, upload a new file with the same name.
+1. Open `songs.txt` and click the pencil icon (**Edit this file**).
+2. Make your changes.
+3. Click **Commit changes**. The website updates about a minute later.
+
+Each song is one line, in the order it's sung:
+
+```
+Little Drummer Boy | Michel Akiki – Clarita Khoury
+Les anges dans nos campagnes | —
+```
+
+- Put `|` between the song name and the soloists.
+- Separate several soloists with `–` or a comma. The site shows them as
+  "Michel Akiki and Clarita Khoury".
+- Write `—` after the `|` (or leave it empty) when the whole choir sings. The site shows "Full choir".
+- To change the order, move lines up or down. Numbers are added automatically.
+- The `Title:` and `Subtitle:` lines at the top set the heading.
+- Lines starting with `#` are notes and don't appear on the site.
 
 ## Features
 
-- Song list with search (shown when there is more than one PDF; a single PDF opens straight away)
-- Pages fill the width of the phone; they re-fit when you rotate it
-- Zoom in and out (− / + buttons, or the `-` `+` `0` keys); pinch-zoom also works
-- Christmas look: a night sky over Bethlehem with a single glowing star, titles set in IM Fell
-  English (an old English printing-type revival). The PDF pages stay plain white for readability.
-- "Dark pages" button for dim rooms (white pages turn dark, text turns light)
-- Page counter ("2 / 5") while scrolling, and a download button for the original PDF
-- Each song has its own link (e.g. `…/#/Amazing%20Grace.pdf`) that you can share
-- No external services or CDNs: PDF.js is included in [`vendor/pdfjs/`](vendor/pdfjs/)
+- Running order with soloists, numbered automatically
+- **Find a singer or song**: search ignores accents and capitals ("lumiere" finds "lumière"),
+  and the address updates (for example `…/?q=rena`) so you can share a link to one singer's songs
+- Christmas look: the Star of Bethlehem's ray runs down the programme and comes to rest on a
+  stable in Bethlehem; titles set in IM Fell English
+- Prints as a plain black-on-white programme
+- Respects "reduce motion" settings; works on any screen size
 
-## Publishing with GitHub Pages (one-time setup)
+## Publishing
 
-1. On GitHub, open the repository's **Settings → Pages**.
-2. Under **Build and deployment → Source**, choose **GitHub Actions**.
-3. Push to the `main` branch (or run the **Deploy website to GitHub Pages** workflow from the
-   **Actions** tab).
-
-The site will be at `https://<your-username>.github.io/choir-lyrics/`. After that, every push
-to `main` (including uploading PDFs on github.com) redeploys it within about a minute.
+The site is published with GitHub Pages by [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)
+on every push to `main`. One-time setup (already done for this repository): **Settings → Pages →
+Source: GitHub Actions**.
 
 ## Previewing on your computer
 
@@ -40,19 +49,13 @@ python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
-That lists the PDFs placed directly in `pdfs/`. To include PDFs in subfolders as well, first run
-`node scripts/build-manifest.mjs`, which writes the full list to `pdfs/index.json`.
+(Opening `index.html` directly from disk won't load `songs.txt`; use the command above.)
 
-## How it works
+## Files
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `css/`, `js/app.js` | The website (plain HTML/CSS/JS, no build step) |
-| `pdfs/` | Your lyrics PDFs |
-| `scripts/build-manifest.mjs` | Writes `pdfs/index.json`, the list of PDFs the site reads |
-| `.github/workflows/deploy.yml` | Builds that list and publishes the site to GitHub Pages |
-| `fonts/` | IM Fell English (SIL Open Font License), used for titles |
-| `vendor/pdfjs/` | [PDF.js](https://mozilla.github.io/pdf.js/) 6.5.438 (Apache-2.0), which draws the PDFs |
-
-Browsers on phones can't show a PDF embedded in a page, so the site draws each page itself with
-PDF.js at the screen's full pixel density.
+| `songs.txt` | The programme: title and songs. The only file you need to edit |
+| `index.html`, `css/style.css`, `js/app.js` | The website (plain HTML/CSS/JS, no build step) |
+| `fonts/` | IM Fell English, plus EB Garamond's digits for song names (both SIL Open Font License) |
+| `.github/workflows/deploy.yml` | Publishes the site to GitHub Pages |

@@ -23,17 +23,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: List the PDFs in pdfs/
-        run: node scripts/build-manifest.mjs
-
       - name: Collect site files
         run: |
           mkdir _site
-          cp -r index.html css js fonts vendor pdfs _site/
+          cp -r index.html songs.txt css js fonts _site/
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v5

@@ -1,0 +1,39 @@
+# =====================================================================
+#  The recital programme. Edit this file to change the website.
+#
+#  On github.com: open this file, click the pencil icon, make your
+#  changes, then click "Commit changes". The site updates in a minute.
+#
+#  Lines that start with # are notes like this one; the site ignores them.
+# =====================================================================
+
+Title: Christmas Recital 2026
+Subtitle: Running order and soloists
+
+# ---------------------------------------------------------------------
+#  Songs, one per line, in the order they are sung:
+#
+#      Song name | Soloist – Soloist
+#
+#  Separate several soloists with – or a comma.
+#  When the whole choir sings, write — after the | (or leave it empty).
+#  To change the order, move the lines up or down.
+# ---------------------------------------------------------------------
+
+Little Drummer Boy | Michel Akiki – Clarita Khoury
+Les anges dans nos campagnes | —
+Levons les yeux, voici la vraie lumière | Daniella Kazzi – Clarita Abboud
+Ya rou3atan | —
+Mouranatah | Charbel Makhlouf – Princia Massoud
+Helm dawa l layl | Kate Massoud – Marianne Elkhoury
+Bi layli berdani | Joy Elkhoury
+Kenna nzayen | Rita Baytar – Christy Bou Khalil – Maria Mattar – Angela Mattar
+Jayi llayli yasou3 | Charbel Saade
+Silent Night | Rena Makhlouf
+Je vous salue, Marie | —
+Bday3a zghiri (Hallelujah) | Angelina Bou Rjeily – Christy Khoury
+O Holy Night | Paul Mallah – Rena Makhlouf
+Ya jayi nawart | Christy Bou Rjeily – Nay Rahme
+Laylata almilad | Nour Rahme – Marilou Akiki
+Vive le vent | —
+Feliz Navidad | —
