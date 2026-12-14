@@ -26,7 +26,7 @@ jobs:
       - name: Collect site files
         run: |
           mkdir _site
-          cp -r index.html songs.txt css js fonts _site/
+          cp -r index.html songs.txt css js fonts images _site/
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v5

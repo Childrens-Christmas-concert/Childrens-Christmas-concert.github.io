@@ -1,7 +1,8 @@
 /* ==========================================================================
    Christmas Recital programme
    The Star of Bethlehem's long lower ray runs down the page as the spine of
-   the running order and comes to rest over Bethlehem at the foot of the page.
+   the running order and comes to rest on a stable in Bethlehem. The light
+   travels down the ray as you scroll; tap a song to follow the concert.
    ========================================================================== */
 
 @font-face {
@@ -51,6 +52,11 @@
   --star-h: 68px;
   --hero-top: 44px;
 
+  /* Set from JavaScript: how far the page has scrolled (for the picture's
+     parallax) and how far down the ray the light has travelled. */
+  --scroll: 0;
+  --lit: 0px;
+
   color-scheme: dark;
 }
 
@@ -63,6 +69,9 @@
     --hero-top: 72px;
   }
 }
+
+/* With the nativity picture in place, the star and title sit below it. */
+html.has-scene { --hero-top: min(60vw, 400px); }
 
 * { box-sizing: border-box; }
 
@@ -85,7 +94,7 @@ body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   pointer-events: none;
   background:
     radial-gradient(ellipse 60% 38% at 18% -6%, rgba(242, 201, 107, 0.14), transparent 70%),
@@ -112,6 +121,64 @@ body::before {
   border-radius: 4px;
 }
 
+/* ---------- The nativity picture ---------- */
+
+/* Sits behind the top of the page and melts into the night sky. It scrolls
+   more slowly than the page, so the programme seems to pass in front of it. */
+.scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  height: min(86vw, 580px);
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 42%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 42%, transparent 100%);
+}
+
+html.has-scene .scene { opacity: 1; }
+
+.scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  transform: translate3d(0, calc(var(--scroll) * 0.3px), 0) scale(1.08);
+  transform-origin: center top;
+}
+
+/* On wide screens the picture is a centred panel whose sides fade out too. */
+@media (min-width: 900px) {
+  .scene {
+    max-width: 1180px;
+    margin: 0 auto;
+    -webkit-mask-image:
+      linear-gradient(180deg, #000 0%, #000 42%, transparent 100%),
+      linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(180deg, #000 0%, #000 42%, transparent 100%),
+      linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+    mask-composite: intersect;
+  }
+}
+
+/* ---------- Snow ---------- */
+
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 /* ---------- Column ---------- */
 
 .programme {
@@ -121,24 +188,62 @@ body::before {
   max-width: 680px;
   margin: 0 auto;
   padding: var(--hero-top) max(18px, env(safe-area-inset-right)) 48px max(10px, env(safe-area-inset-left));
+  opacity: 0;
 }
 
-/* The ray. It starts at the tip of the star's lower point and runs to the
-   bottom of the programme, where it fades into the glow over Bethlehem. */
-.programme::before {
-  content: "";
+/* The page fades in once the songs (and the picture, if any) are ready. */
+html.ready .programme {
+  opacity: 1;
+  transition: opacity 0.5s ease;
+}
+
+/* ---------- The ray ---------- */
+
+/* A faint line from the tip of the star's lower point down to the stable roof
+   in the footer. */
+.ray {
   position: absolute;
   top: calc(var(--hero-top) + var(--star-h) * 0.97);
-  bottom: -84px; /* on down to the stable roof in the footer */
+  bottom: -84px;
   left: calc(max(10px, env(safe-area-inset-left)) + var(--spine) - 1px);
   width: 2px;
-  background: linear-gradient(180deg,
-    rgba(242, 201, 107, 0.95) 0%,
-    rgba(242, 201, 107, 0.55) 18%,
-    rgba(242, 201, 107, 0.4) 75%,
-    rgba(255, 231, 176, 0.9) 100%);
-  box-shadow: 0 0 10px rgba(242, 201, 107, 0.35);
-  transform-origin: top;
+  background: rgba(242, 201, 107, 0.26);
+  pointer-events: none;
+}
+
+/* The light itself: it has travelled as far down the ray as you have scrolled. */
+.ray-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--lit);
+  background: linear-gradient(180deg, rgba(242, 201, 107, 0.95), rgba(255, 231, 176, 0.9));
+  box-shadow: 0 0 10px rgba(242, 201, 107, 0.5);
+}
+
+.ray-light::after {
+  content: "";
+  position: absolute;
+  left: -5px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6dc 0%, rgba(255, 231, 176, 0.7) 40%, transparent 70%);
+}
+
+/* A bead of light that runs down the ray when the star is tapped. */
+.ray-pulse {
+  position: absolute;
+  top: 0;
+  left: -3px;
+  width: 8px;
+  height: 120px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, transparent, rgba(255, 246, 220, 0.95));
+  box-shadow: 0 60px 26px 0 rgba(255, 231, 176, 0.35);
+  opacity: 0;
 }
 
 /* ---------- Hero ---------- */
@@ -150,14 +255,27 @@ body::before {
   margin-bottom: 30px;
 }
 
-.star {
-  flex: none;
-  display: block;
+.star-btn {
   position: absolute;
   top: 0;
   left: calc(var(--spine) - var(--star-w) / 2);
   width: var(--star-w);
   height: var(--star-h);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease;
+}
+
+.star-btn:active { transform: scale(0.9); }
+.star-btn:focus-visible { border-radius: 50%; outline-offset: 6px; }
+
+.star {
+  display: block;
+  width: 100%;
+  height: 100%;
   fill: var(--star);
   overflow: visible;
   filter: drop-shadow(0 0 6px rgba(242, 201, 107, 0.9)) drop-shadow(0 0 30px rgba(242, 201, 107, 0.55));
@@ -176,6 +294,8 @@ h1 {
   text-wrap: balance;
 }
 
+html.has-scene h1 { text-shadow: 0 2px 18px rgba(7, 13, 31, 0.9); }
+
 .subtitle {
   margin: 10px 0 0;
   font-family: var(--serif);
@@ -191,7 +311,7 @@ h1 {
 
 .search-row {
   padding-left: calc(var(--spine) + var(--gutter));
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .search {
@@ -231,6 +351,14 @@ h1 {
 
 .search input::placeholder { color: var(--mist); opacity: 0.85; }
 
+.hint {
+  margin: 0 0 10px;
+  padding-left: calc(var(--spine) + var(--gutter));
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: var(--mist);
+}
+
 /* ---------- Running order ---------- */
 
 .songs {
@@ -242,6 +370,7 @@ h1 {
 .song {
   position: relative;
   padding: 13px 0 13px calc(var(--spine) + var(--gutter));
+  transition: opacity 0.4s ease;
 }
 
 /* Position in the running order, set left of the ray like programme numerals. */
@@ -258,7 +387,8 @@ h1 {
   font-variant-numeric: oldstyle-nums;
 }
 
-/* A small spark where each song meets the ray. */
+/* A small spark where each song meets the ray. It is dim until the light
+   travelling down the ray reaches it. */
 .song .spark {
   position: absolute;
   left: calc(var(--spine) - 7px);
@@ -266,6 +396,14 @@ h1 {
   width: 14px;
   height: 14px;
   fill: var(--candle);
+  opacity: 0.4;
+  transform: scale(0.75);
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), fill 0.3s;
+}
+
+.song.lit .spark {
+  opacity: 1;
+  transform: none;
   filter: drop-shadow(0 0 4px rgba(242, 201, 107, 0.9));
 }
 
@@ -278,6 +416,31 @@ h1 {
   line-height: 1.5rem;
   color: var(--frost);
   overflow-wrap: anywhere;
+}
+
+/* The song name is a button; its hit area is stretched over the whole row. */
+.song-btn {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-feature-settings: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s;
+}
+
+.song-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+@media (hover: hover) {
+  .song-btn:hover { color: var(--candle); }
 }
 
 .song .who {
@@ -293,6 +456,26 @@ h1 {
   font-style: italic;
   font-size: 1.08rem;
   color: var(--mist);
+}
+
+/* Following along: the song being sung now, and the ones already sung. */
+.song.sung { opacity: 0.5; }
+
+.song.now .song-btn { color: var(--candle); }
+
+.song.now .spark {
+  opacity: 1;
+  fill: var(--star);
+  transform: scale(2);
+  filter: drop-shadow(0 0 6px rgba(242, 201, 107, 1)) drop-shadow(0 0 16px rgba(242, 201, 107, 0.7));
+}
+
+.song .now-label {
+  margin: 4px 0 -2px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--star);
 }
 
 mark {
@@ -327,6 +510,100 @@ mark {
   cursor: pointer;
 }
 
+/* ---------- Follow-along bar ---------- */
+
+.now-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: 8px max(8px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  background: rgba(7, 13, 31, 0.9);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(242, 201, 107, 0.32);
+}
+
+.now-inner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.now-text {
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px;
+}
+
+.now-title,
+.now-next {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.now-title {
+  font-family: "Lining Digits", var(--serif);
+  font-feature-settings: "lnum";
+  font-size: 1.2rem;
+  line-height: 1.3;
+  color: var(--candle);
+}
+
+.now-next {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--mist);
+}
+
+.bar-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--frost);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s;
+}
+
+.bar-btn.next {
+  background: rgba(242, 201, 107, 0.16);
+  color: var(--candle);
+}
+
+.bar-btn:active { background: rgba(242, 201, 107, 0.28); }
+.bar-btn:disabled { opacity: 0.3; cursor: default; }
+.bar-btn:focus-visible { outline-offset: -2px; }
+
+@media (hover: hover) {
+  .bar-btn:not(:disabled):hover { background: rgba(242, 201, 107, 0.22); }
+}
+
+.bar-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Leave room for the bar so it never covers the greeting. */
+html.following .bethlehem { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+
 /* ---------- Bethlehem ---------- */
 
 /* The town's skyline rises out of the footer, above its top edge. */
@@ -347,7 +624,19 @@ mark {
 .skyline .hills { fill: #111a36; }
 .skyline .town { fill: var(--town); }
 .skyline .palms { fill: none; stroke: var(--town); stroke-width: 5; stroke-linecap: round; }
-.skyline .windows { fill: #ffcf7a; opacity: 0.85; }
+
+/* The town sleeps until the star's light arrives; then its windows light up
+   one after another. */
+.skyline .windows rect {
+  fill: #ffcf7a;
+  opacity: 0.16;
+  transition: opacity 0.9s ease;
+}
+
+.bethlehem.arrived .windows rect { opacity: 0.9; }
+.bethlehem.arrived .windows rect:nth-child(3n + 1) { transition-delay: 0.25s; }
+.bethlehem.arrived .windows rect:nth-child(3n + 2) { transition-delay: 0.7s; }
+.bethlehem.arrived .windows rect:nth-child(3n) { transition-delay: 1.15s; }
 
 /* The stable, set on the ray's line, where the star's light comes to rest. */
 .stable-row {
@@ -370,15 +659,42 @@ mark {
 }
 
 .stable .walls { fill: var(--town); }
-.stable .door { fill: #ffcf7a; filter: drop-shadow(0 0 8px rgba(255, 207, 122, 0.9)); }
-.stable .glow { fill: url(#stableGlow); }
+
+.stable .door {
+  fill: #ffcf7a;
+  opacity: 0.5;
+  transition: opacity 0.8s ease, filter 0.8s ease;
+}
+
+.stable .glow {
+  fill: url(#stableGlow);
+  opacity: 0.35;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.7);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+.bethlehem.arrived .stable .door {
+  opacity: 1;
+  filter: drop-shadow(0 0 8px rgba(255, 207, 122, 0.95));
+}
+
+.bethlehem.arrived .stable .glow {
+  opacity: 1;
+  transform: scale(1.5);
+}
+
+/* A moment of extra radiance when the bead of light from the star lands. */
+.bethlehem.blessed .stable .glow { transform: scale(3); }
+.bethlehem.blessed .stable .door { filter: drop-shadow(0 0 16px rgba(255, 231, 176, 1)); }
 
 .greeting {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 18px 20px 30px;
+  padding: 18px 20px 8px;
   text-align: center;
 }
 
@@ -395,7 +711,19 @@ mark {
   .greeting { flex-direction: row; justify-content: center; align-items: baseline; gap: 34px; }
 }
 
-/* ---------- The one moment of motion: the star kindles and its light runs down ---------- */
+.footer-controls {
+  margin: 0;
+  padding: 4px 20px 22px;
+  min-height: 22px;
+  text-align: center;
+}
+
+.footer-controls .link-btn {
+  font-size: 0.9rem;
+  color: var(--mist);
+}
+
+/* ---------- Motion ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
   .star {
@@ -403,9 +731,13 @@ mark {
       kindle 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both,
       shine 4.5s ease-in-out 1.4s infinite alternate;
   }
-  .programme::before {
-    animation: ray 1.8s cubic-bezier(0.45, 0, 0.2, 1) 0.5s both;
-  }
+
+  /* The light's first run down the ray is slow; after that it tracks the scroll. */
+  .ray-light { transition: height 0.18s linear; }
+  html.intro .ray-light { transition: height 1.8s cubic-bezier(0.45, 0, 0.2, 1) 0.4s; }
+
+  .song.now .spark { animation: now-pulse 1.8s ease-in-out infinite alternate; }
+  .song.flash .spark { animation: flash 0.7s ease-out; }
 }
 
 @keyframes kindle {
@@ -418,18 +750,31 @@ mark {
   to { filter: drop-shadow(0 0 10px rgba(255, 231, 176, 1)) drop-shadow(0 0 46px rgba(242, 201, 107, 0.75)); }
 }
 
-@keyframes ray {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
+@keyframes now-pulse {
+  from { transform: scale(1.7) rotate(0deg); }
+  to { transform: scale(2.3) rotate(45deg); }
+}
+
+@keyframes flash {
+  0% { transform: scale(1); opacity: 1; }
+  35% { transform: scale(2.4); opacity: 1; fill: #fff6dc; filter: drop-shadow(0 0 8px rgba(255, 231, 176, 1)); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene img { transform: scale(1.02); }
+  * { transition-duration: 0.01s !important; }
 }
 
 /* ---------- Print: a plain black-on-white programme ---------- */
 
 @media print {
   html, body { background: #fff; color: #000; }
-  body::before, .search-row, .bethlehem, .note, .programme::before { display: none !important; }
+  body::before, .scene, .snow, .ray, .search-row, .hint, .bethlehem, .note, .now-bar { display: none !important; }
+  html.has-scene { --hero-top: 20px; }
+  .programme { opacity: 1; }
   .star { fill: #000; filter: none; animation: none; }
-  h1, .subtitle, .song h2, .song .who, .song .num { color: #000 !important; }
-  .song .spark { fill: #000; filter: none; }
-  .song { break-inside: avoid; padding-top: 8px; padding-bottom: 8px; }
+  h1, .subtitle, .song h2, .song .who, .song .num, .song .now-label { color: #000 !important; text-shadow: none !important; }
+  .song .spark { fill: #000; filter: none; opacity: 1; }
+  .song { break-inside: avoid; padding-top: 8px; padding-bottom: 8px; opacity: 1 !important; }
 }

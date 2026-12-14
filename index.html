@@ -21,9 +21,22 @@
     </symbol>
   </svg>
 
-  <main class="programme">
+  <!-- The nativity picture (images/nativity.jpg). It appears only if that file exists. -->
+  <div class="scene" aria-hidden="true"><img id="sceneImg" alt="" decoding="async"></div>
+
+  <!-- Snow and sparkles are drawn here. -->
+  <canvas id="sky" class="snow" aria-hidden="true"></canvas>
+
+  <main id="programme" class="programme">
+    <div id="ray" class="ray" aria-hidden="true">
+      <div class="ray-light"></div>
+      <div id="rayPulse" class="ray-pulse"></div>
+    </div>
+
     <header class="hero">
-      <svg class="star" aria-hidden="true"><use href="#star"/></svg>
+      <button id="starBtn" class="star-btn" type="button" aria-label="Send the star's light to Bethlehem">
+        <svg class="star" aria-hidden="true"><use href="#star"/></svg>
+      </button>
       <div class="hero-text">
         <h1 id="title">Christmas Recital</h1>
         <p id="subtitle" class="subtitle"></p>
@@ -37,6 +50,8 @@
       </label>
     </div>
 
+    <p id="hint" class="hint">Tap a song when it starts to follow along.</p>
+
     <ol id="songs" class="songs" aria-label="Running order"></ol>
 
     <div id="noMatch" class="note" hidden>
@@ -46,9 +61,9 @@
     <p id="status" class="note" role="status" aria-live="polite"></p>
   </main>
 
-  <footer class="bethlehem">
+  <footer id="bethlehem" class="bethlehem">
     <div class="stable-row" aria-hidden="true">
-      <svg class="stable" viewBox="0 0 64 56">
+      <svg id="stable" class="stable" viewBox="0 0 64 56">
         <defs>
           <radialGradient id="stableGlow">
             <stop offset="0" stop-color="#ffcf7a" stop-opacity="0.45"/>
@@ -106,7 +121,27 @@
       <p lang="fr">Joyeux Noël</p>
       <p lang="ar" dir="rtl">ميلاد مجيد</p>
     </div>
+    <p class="footer-controls"><button id="snowToggle" type="button" class="link-btn" hidden>Pause the snow</button></p>
   </footer>
+
+  <!-- Shown while following along: the song being sung now, with previous / next. -->
+  <div id="nowBar" class="now-bar" hidden>
+    <div class="now-inner">
+      <button id="prevSong" class="bar-btn" type="button" aria-label="Previous song">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="now-text" aria-live="polite">
+        <p id="nowTitle" class="now-title"></p>
+        <p id="nowNext" class="now-next"></p>
+      </div>
+      <button id="nextSong" class="bar-btn next" type="button" aria-label="Next song">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <button id="stopFollow" class="bar-btn" type="button" aria-label="Stop following along">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
 
   <script type="module" src="js/app.js"></script>
 </body>
