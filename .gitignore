@@ -1,0 +1,4 @@
+# Generated from the contents of pdfs/ by scripts/build-manifest.mjs (the deploy workflow runs it)
+pdfs/index.json
+_site/
+.DS_Store

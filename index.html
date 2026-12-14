@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f2a44">
+  <title>Choir Lyrics</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎵</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button id="backBtn" class="icon-btn" type="button" aria-label="Back to song list" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <h1 id="title" class="title">Choir Lyrics</h1>
+    <div class="toolbar" id="viewerTools" hidden>
+      <button id="zoomOut" class="icon-btn" type="button" aria-label="Zoom out">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+      </button>
+      <button id="zoomFit" class="text-btn" type="button" aria-label="Fit to width">100%</button>
+      <button id="zoomIn" class="icon-btn" type="button" aria-label="Zoom in">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <a id="downloadBtn" class="icon-btn" href="#" download aria-label="Download PDF">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+      </a>
+    </div>
+    <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle night mode" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </header>
+
+  <main id="main">
+    <section id="library" class="library" hidden>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="searchInput" type="search" placeholder="Search songs…" autocomplete="off" aria-label="Search songs">
+      </label>
+      <ul id="songList" class="song-list"></ul>
+      <p id="noResults" class="empty" hidden>No songs match your search.</p>
+    </section>
+
+    <section id="viewer" class="viewer" hidden>
+      <div id="pages" class="pages"></div>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+  </main>
+
+  <div id="pageIndicator" class="page-indicator" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
