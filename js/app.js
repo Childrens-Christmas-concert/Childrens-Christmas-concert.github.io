@@ -54,31 +54,36 @@ let zoom = 1;
 let openToken = 0; // guards against a slow load finishing after the user moved on
 
 // ---------------------------------------------------------------------------
-// Night mode
+// Dark pages: inverts the PDF pages (white paper turns dark) for a dim church
 // ---------------------------------------------------------------------------
 
-function applyTheme(night) {
-  document.documentElement.classList.toggle("night", night);
-  els.theme.setAttribute("aria-pressed", String(night));
-  document.querySelector('meta[name="theme-color"]').content = night ? "#0d1018" : "#1f2a44";
+function applyDarkPages(on) {
+  document.documentElement.classList.toggle("dark-pages", on);
+  els.theme.setAttribute("aria-pressed", String(on));
 }
 
-const savedTheme = localStorage.getItem("night");
-applyTheme(savedTheme === null ? matchMedia("(prefers-color-scheme: dark)").matches : savedTheme === "1");
+applyDarkPages(localStorage.getItem("darkPages") === "1");
 
 els.theme.addEventListener("click", () => {
-  const night = !document.documentElement.classList.contains("night");
-  localStorage.setItem("night", night ? "1" : "0");
-  applyTheme(night);
+  const on = !document.documentElement.classList.contains("dark-pages");
+  localStorage.setItem("darkPages", on ? "1" : "0");
+  applyDarkPages(on);
 });
+
+const STAR_SVG = '<svg class="star" aria-hidden="true"><use href="#star"/></svg>';
 
 // ---------------------------------------------------------------------------
 // Song list
 // ---------------------------------------------------------------------------
 
+/**
+ * "02 - O Holy Night.pdf" -> "O Holy Night". A leading number only sets the
+ * running order (the list already shows each song's position), so it is hidden.
+ */
 function titleFromPath(path) {
-  const name = path.split("/").pop().replace(/\.pdf$/i, "");
-  return name.replace(/[_]+/g, " ").replace(/\s+/g, " ").trim() || path;
+  const name = path.split("/").pop().replace(/\.pdf$/i, "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim();
+  const withoutNumber = name.replace(/^\d{1,3}\s*[-.)–—:]?\s+/, "").trim();
+  return withoutNumber || name || path;
 }
 
 function isSafePdfPath(path) {
@@ -134,7 +139,9 @@ function renderSongList() {
       const a = document.createElement("a");
       a.href = "#/" + encodePath(song.path);
       a.innerHTML = `<span class="num">${i + 1}</span><span class="name"></span>${chevron}`;
-      a.querySelector(".name").textContent = song.title;
+      const name = a.querySelector(".name");
+      name.textContent = song.title;
+      name.dir = "auto"; // Arabic titles read right to left
       li.append(a);
       return li;
     }),
@@ -175,7 +182,7 @@ function showLibrary() {
   if (songs.length === 0) {
     els.library.hidden = true;
     setStatus(
-      "No lyrics found yet.<br>Add your PDF files to the <code>pdfs/</code> folder of the repository and they will appear here.",
+      `${STAR_SVG}<strong>No songs yet</strong>Add PDF files to the <code>pdfs</code> folder of the repository and they'll appear here.`,
     );
     return;
   }
@@ -276,14 +283,20 @@ async function openSong(song) {
     if (token !== openToken) return;
     console.error(err);
     setStatus(
-      `Sorry, this PDF could not be opened.<br><small>${escapeHtml(err?.message || String(err))}</small>` +
-        (songs.length > 1 ? '<br><br><a href="#">Back to the song list</a>' : ""),
+      `<strong>This PDF didn't open</strong>Check that the file is a valid PDF, then upload it again.` +
+        `<br><small>${escapeHtml(err?.message || String(err))}</small>` +
+        (songs.length > 1 ? '<br><br><a href="#">Back to all songs</a>' : ""),
     );
     return;
   }
 
   setStatus("");
-  els.pages.replaceChildren(...viewer.pages.map((p) => p.el));
+  const banner = document.createElement("div");
+  banner.className = "heading";
+  banner.innerHTML = `${STAR_SVG}<h2 dir="auto"></h2><p></p>`;
+  banner.querySelector("h2").textContent = song.title;
+  banner.querySelector("p").textContent = doc.numPages === 1 ? "1 page" : `${doc.numPages} pages`;
+  els.pages.replaceChildren(banner, ...viewer.pages.map((p) => p.el));
   layout();
   for (const p of viewer.pages) observer.observe(p.el);
   updateIndicator();

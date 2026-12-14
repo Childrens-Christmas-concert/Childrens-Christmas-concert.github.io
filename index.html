@@ -3,14 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1f2a44">
+  <meta name="theme-color" content="#0f1830">
   <title>Choir Lyrics</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎵</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -2 116 116'><rect x='-8' y='-2' width='116' height='116' rx='24' fill='%230f1830'/><path fill='%23f2c96b' d='M50.0 6.0 53.3 42.1 64.1 35.9 57.9 46.7 88.0 50.0 57.9 53.3 64.1 64.1 53.3 57.9 50.0 108.0 46.7 57.9 35.9 64.1 42.1 53.3 12.0 50.0 42.1 46.7 35.9 35.9 46.7 42.1Z'/></svg>">
+  <link rel="preload" href="fonts/im-fell-english-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- The Star of Bethlehem, drawn once and reused wherever it appears. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="star" viewBox="0 0 100 110">
+      <path d="M50.0 6.0 53.3 42.1 64.1 35.9 57.9 46.7 88.0 50.0 57.9 53.3 64.1 64.1 53.3 57.9 50.0 108.0 46.7 57.9 35.9 64.1 42.1 53.3 12.0 50.0 42.1 46.7 35.9 35.9 46.7 42.1Z"/>
+    </symbol>
+  </svg>
+
   <header class="topbar">
-    <button id="backBtn" class="icon-btn" type="button" aria-label="Back to song list" hidden>
+    <button id="backBtn" class="icon-btn" type="button" aria-label="Back to all songs" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
     </button>
     <h1 id="title" class="title">Choir Lyrics</h1>
@@ -18,7 +26,7 @@
       <button id="zoomOut" class="icon-btn" type="button" aria-label="Zoom out">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
       </button>
-      <button id="zoomFit" class="text-btn" type="button" aria-label="Fit to width">100%</button>
+      <button id="zoomFit" class="text-btn" type="button" aria-label="Fit to screen width">100%</button>
       <button id="zoomIn" class="icon-btn" type="button" aria-label="Zoom in">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
       </button>
@@ -26,19 +34,24 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
       </a>
     </div>
-    <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle night mode" aria-pressed="false">
+    <button id="themeBtn" class="icon-btn" type="button" aria-label="Dark pages" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
     </button>
   </header>
 
   <main id="main">
     <section id="library" class="library" hidden>
+      <div class="heading">
+        <svg class="star" aria-hidden="true"><use href="#star"/></svg>
+        <h2>Songs for Christmas</h2>
+        <p>Choose a song to read along.</p>
+      </div>
       <label class="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="searchInput" type="search" placeholder="Search songs…" autocomplete="off" aria-label="Search songs">
+        <input id="searchInput" type="search" placeholder="Search songs" autocomplete="off" aria-label="Search songs">
       </label>
-      <ul id="songList" class="song-list"></ul>
-      <p id="noResults" class="empty" hidden>No songs match your search.</p>
+      <ol id="songList" class="song-list"></ol>
+      <p id="noResults" class="empty" hidden>No song matches that search.</p>
     </section>
 
     <section id="viewer" class="viewer" hidden>

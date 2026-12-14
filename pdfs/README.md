@@ -5,7 +5,8 @@ Drop your `.pdf` files into this folder. That's all: every PDF here shows up on 
 - **The file name becomes the song title.** `Amazing Grace.pdf` shows as "Amazing Grace".
   Underscores become spaces, so `Silent_Night.pdf` shows as "Silent Night".
 - **Songs are sorted by file name, and numbers sort naturally.** To choose the order, start names with a number:
-  `01 Opening Hymn.pdf`, `02 Gloria.pdf`, … `10 Closing.pdf`.
+  `01 Opening Hymn.pdf`, `02 Gloria.pdf`, … `10 Closing.pdf`. The number only sets the order and
+  isn't shown, so `02 - Gloria.pdf` appears as "Gloria".
 - **Subfolders work too**, for example `pdfs/Christmas/Silent Night.pdf`.
 - **Arabic and other non-English file names are fine.**
 

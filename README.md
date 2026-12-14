@@ -16,7 +16,9 @@ To remove a song, delete its PDF. To replace one, upload a new file with the sam
 - Song list with search (shown when there is more than one PDF; a single PDF opens straight away)
 - Pages fill the width of the phone; they re-fit when you rotate it
 - Zoom in and out (− / + buttons, or the `-` `+` `0` keys); pinch-zoom also works
-- Night mode for dim rooms (white pages turn dark, text turns light)
+- Christmas look: a night sky over Bethlehem with a single glowing star, titles set in IM Fell
+  English (an old English printing-type revival). The PDF pages stay plain white for readability.
+- "Dark pages" button for dim rooms (white pages turn dark, text turns light)
 - Page counter ("2 / 5") while scrolling, and a download button for the original PDF
 - Each song has its own link (e.g. `…/#/Amazing%20Grace.pdf`) that you can share
 - No external services or CDNs: PDF.js is included in [`vendor/pdfjs/`](vendor/pdfjs/)
@@ -49,6 +51,7 @@ That lists the PDFs placed directly in `pdfs/`. To include PDFs in subfolders as
 | `pdfs/` | Your lyrics PDFs |
 | `scripts/build-manifest.mjs` | Writes `pdfs/index.json`, the list of PDFs the site reads |
 | `.github/workflows/deploy.yml` | Builds that list and publishes the site to GitHub Pages |
+| `fonts/` | IM Fell English (SIL Open Font License), used for titles |
 | `vendor/pdfjs/` | [PDF.js](https://mozilla.github.io/pdf.js/) 6.5.438 (Apache-2.0), which draws the PDFs |
 
 Browsers on phones can't show a PDF embedded in a page, so the site draws each page itself with

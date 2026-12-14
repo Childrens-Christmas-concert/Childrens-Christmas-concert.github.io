@@ -1,63 +1,141 @@
-:root {
-  --bar: #1f2a44;
-  --bar-fg: #ffffff;
-  --bg: #e9ecf2;
-  --fg: #1d2330;
-  --muted: #5d6676;
-  --card: #ffffff;
-  --border: #d5dae3;
-  --accent: #3a5bd9;
-  --page-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 14px rgba(0, 0, 0, 0.08);
-  --bar-h: 56px;
-  color-scheme: light;
+/* ==========================================================================
+   Choir Lyrics: "a night over Bethlehem"
+   A midnight sky with a single star. The PDF pages stay plain white paper,
+   so the lyrics are as readable as possible; the star is the one decoration.
+   ========================================================================== */
+
+@font-face {
+  font-family: "IM Fell English";
+  src: url("../fonts/im-fell-english-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
-html.night {
-  --bar: #0d1018;
-  --bg: #161a23;
-  --fg: #e6e8ee;
-  --muted: #9aa2b2;
-  --card: #1f2430;
-  --border: #2d3443;
-  --accent: #8ea6ff;
-  --page-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+@font-face {
+  font-family: "IM Fell English";
+  src: url("../fonts/im-fell-english-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --midnight: #0f1830;
+  --dusk: #18244a;
+  --star: #f2c96b;
+  --candle: #ffe7b0;
+  --frost: #e9ecf5;
+  --mist: #a9b1c9;
+  --rule: rgba(233, 236, 245, 0.13);
+  --bar-h: 56px;
+
+  --serif: "IM Fell English", "Amiri", "Noto Naskh Arabic", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", sans-serif;
+
   color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 
+html { background: var(--midnight); }
+
+/* No background on body: the fixed sky (body::before) must show through it. */
 html, body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", sans-serif;
+  min-height: 100%;
+  color: var(--frost);
+  font-family: var(--sans);
   -webkit-text-size-adjust: 100%;
 }
 
+/* The night sky: a warm glow where the star sits, and two layers of faint stars
+   tiled at unrelated sizes so the pattern never visibly repeats. Fixed in place,
+   so the sky stays still while the lyrics scroll over it. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -8%, rgba(242, 201, 107, 0.13), transparent 70%),
+    radial-gradient(1.5px 1.5px at 165px 77px, rgba(255, 231, 176, 0.63), transparent),
+    radial-gradient(1px 1px at 274px 48px, rgba(233, 236, 245, 0.6), transparent),
+    radial-gradient(1px 1px at 109px 19px, rgba(255, 231, 176, 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 46px 282px, rgba(233, 236, 245, 0.32), transparent),
+    radial-gradient(1px 1px at 114px 322px, rgba(233, 236, 245, 0.53), transparent),
+    radial-gradient(1px 1px at 113px 23px, rgba(255, 231, 176, 0.42), transparent),
+    radial-gradient(1px 1px at 60px 292px, rgba(233, 236, 245, 0.52), transparent),
+    radial-gradient(1px 1px at 105px 595px, rgba(233, 236, 245, 0.38), transparent),
+    radial-gradient(1px 1px at 64px 577px, rgba(233, 236, 245, 0.47), transparent),
+    radial-gradient(1px 1px at 544px 437px, rgba(233, 236, 245, 0.41), transparent),
+    radial-gradient(1px 1px at 370px 306px, rgba(233, 236, 245, 0.53), transparent),
+    radial-gradient(1px 1px at 249px 83px, rgba(233, 236, 245, 0.43), transparent),
+    linear-gradient(180deg, #111b36 0%, var(--midnight) 55%, #0c1428 100%);
+  background-size: 100% 100%, 293px 293px, 293px 293px, 293px 293px, 457px 457px, 457px 457px, 457px 457px, 457px 457px, 613px 613px, 613px 613px, 613px 613px, 613px 613px, 613px 613px, 100% 100%;
+}
+
+[hidden] { display: none !important; }
+
+:focus-visible {
+  outline: 2px solid var(--star);
+  outline-offset: 2px;
+}
+
+/* ---------- The star ---------- */
+
+.star {
+  display: block;
+  fill: var(--star);
+  overflow: visible;
+  filter: drop-shadow(0 0 6px rgba(242, 201, 107, 0.9)) drop-shadow(0 0 28px rgba(242, 201, 107, 0.55));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .star {
+    animation:
+      kindle 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+      shine 4.5s ease-in-out 1.6s infinite alternate;
+  }
+}
+
+@keyframes kindle {
+  from { opacity: 0; transform: translateY(10px) scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes shine {
+  from { filter: drop-shadow(0 0 6px rgba(242, 201, 107, 0.9)) drop-shadow(0 0 28px rgba(242, 201, 107, 0.55)); }
+  to { filter: drop-shadow(0 0 10px rgba(255, 231, 176, 1)) drop-shadow(0 0 44px rgba(242, 201, 107, 0.75)); }
+}
+
 /* ---------- Top bar ---------- */
+
 .topbar {
   position: sticky;
   top: 0;
   z-index: 10;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   min-height: var(--bar-h);
-  padding: 0 8px;
-  padding-top: env(safe-area-inset-top);
-  padding-left: max(8px, env(safe-area-inset-left));
-  padding-right: max(8px, env(safe-area-inset-right));
-  background: var(--bar);
-  color: var(--bar-fg);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  padding: env(safe-area-inset-top) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+  background: rgba(15, 24, 48, 0.86);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+  border-bottom: 1px solid rgba(242, 201, 107, 0.22);
 }
 
 .title {
   flex: 1;
   min-width: 0;
-  margin: 0 6px;
-  font-size: 1.1rem;
-  font-weight: 600;
+  margin: 0 8px;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--candle);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -74,120 +152,167 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 40px;
-  height: 40px;
+  min-width: 44px;
+  height: 44px;
   padding: 0 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   background: transparent;
-  color: inherit;
+  color: var(--frost);
   font: inherit;
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
   text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s, color 0.15s;
 }
 
 .icon-btn:hover,
-.text-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.text-btn:hover { background: rgba(242, 201, 107, 0.1); color: var(--candle); }
 .icon-btn:active,
-.text-btn:active { background: rgba(255, 255, 255, 0.2); }
+.text-btn:active { background: rgba(242, 201, 107, 0.18); }
 .icon-btn:focus-visible,
-.text-btn:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
-.icon-btn:disabled { opacity: 0.4; cursor: default; }
+.text-btn:focus-visible { outline-offset: -2px; }
+.icon-btn:disabled { opacity: 0.35; cursor: default; background: transparent; }
 
 .icon-btn svg {
   width: 22px;
   height: 22px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
+#themeBtn[aria-pressed="true"] { color: var(--star); }
 #themeBtn[aria-pressed="true"] svg { fill: currentColor; }
 
-[hidden] { display: none !important; }
+/* ---------- Headings under the star (song list and each song) ---------- */
 
-/* ---------- Song library ---------- */
-.library {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 16px max(12px, env(safe-area-inset-right)) 32px max(12px, env(safe-area-inset-left));
+.heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 16px 26px;
 }
+
+.heading .star {
+  width: 64px;
+  height: 70px;
+  margin-bottom: 16px;
+}
+
+.heading h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 7.5vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: 0.005em;
+  color: var(--candle);
+  text-wrap: balance;
+}
+
+.heading p {
+  margin: 10px 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--mist);
+}
+
+/* ---------- Song list ---------- */
+
+.library {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left));
+}
+
+.library .heading { padding-top: 36px; }
 
 .search {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-  margin-bottom: 12px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  gap: 10px;
+  padding: 0 14px;
+  margin-bottom: 8px;
+  background: rgba(24, 36, 74, 0.7);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  transition: border-color 0.15s;
 }
+
+.search:focus-within { border-color: rgba(242, 201, 107, 0.6); }
 
 .search svg {
   width: 20px;
   height: 20px;
   flex: none;
   fill: none;
-  stroke: var(--muted);
-  stroke-width: 2;
+  stroke: var(--mist);
+  stroke-width: 1.8;
   stroke-linecap: round;
 }
 
 .search input {
   flex: 1;
   min-width: 0;
-  height: 48px;
+  height: 50px;
   border: 0;
   background: transparent;
-  color: var(--fg);
+  color: var(--frost);
   font: inherit;
   font-size: 16px; /* 16px stops iOS from zooming in on focus */
   outline: none;
 }
 
+.search input::placeholder { color: var(--mist); opacity: 0.8; }
+
+/* Songs are listed in running order (file names sort the programme), so each
+   one carries its number, set like the numerals in a printed programme. */
 .song-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  overflow: hidden;
 }
 
-.song-list li + li { border-top: 1px solid var(--border); }
+.song-list li { border-bottom: 1px solid var(--rule); }
 
 .song-list a {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  color: var(--fg);
+  align-items: baseline;
+  gap: 14px;
+  padding: 16px 6px;
+  color: var(--frost);
   text-decoration: none;
-  font-size: 1.05rem;
+  border-radius: 8px;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s;
 }
 
-.song-list a:hover,
-.song-list a:focus-visible { background: rgba(58, 91, 217, 0.08); outline: none; }
+.song-list a:hover { background: rgba(242, 201, 107, 0.06); }
+.song-list a:focus-visible { outline-offset: -2px; }
 
 .song-list .num {
   flex: none;
-  min-width: 2ch;
-  color: var(--muted);
-  font-size: 0.9rem;
-  font-variant-numeric: tabular-nums;
+  min-width: 1.6em;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--star);
+  text-align: right;
 }
 
 .song-list .name {
   flex: 1;
   min-width: 0;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
@@ -195,17 +320,23 @@ html, body {
   width: 18px;
   height: 18px;
   flex: none;
+  align-self: center;
   fill: none;
-  stroke: var(--muted);
-  stroke-width: 2;
+  stroke: var(--mist);
+  stroke-width: 1.8;
 }
 
 .empty {
+  margin-top: 28px;
   text-align: center;
-  color: var(--muted);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--mist);
 }
 
 /* ---------- PDF viewer ---------- */
+
 .viewer {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -215,20 +346,37 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 18px;
   width: max-content;
   min-width: 100%;
-  padding: 12px max(8px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  padding: 0 max(12px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   margin: 0 auto;
 }
 
+/* The banner above the first page sizes to the screen, not to a zoomed page. */
+.pages .heading {
+  position: sticky;
+  left: 0;
+  width: min(100vw, 640px);
+  max-width: 100%;
+  padding-bottom: 22px;
+}
+
+.pages .heading .star { width: 44px; height: 48px; margin-bottom: 12px; }
+.pages .heading h2 { font-size: clamp(1.7rem, 6.5vw, 2.5rem); }
+.pages .heading p { font-size: 1.1rem; margin-top: 6px; }
+
+/* Each PDF page is untouched white paper, lit warmly from within. */
 .page {
   position: relative;
   flex: none;
   background: #fff;
-  box-shadow: var(--page-shadow);
-  border-radius: 2px;
+  border-radius: 3px;
   overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(255, 231, 176, 0.2),
+    0 20px 50px -14px rgba(0, 0, 0, 0.65),
+    0 0 70px -18px rgba(242, 201, 107, 0.28);
 }
 
 .page canvas {
@@ -237,9 +385,9 @@ html, body {
   height: 100%;
 }
 
-/* Night mode inverts the page colours: white paper becomes dark, black text becomes light. */
-html.night .page { background: #000; }
-html.night .page canvas { filter: invert(1) hue-rotate(180deg); }
+/* "Dark pages" mode: paper turns dark and text light, for a dim church. */
+html.dark-pages .page { background: #000; }
+html.dark-pages .page canvas { filter: invert(1) hue-rotate(180deg); }
 
 .page.loading::after {
   content: "";
@@ -249,25 +397,37 @@ html.night .page canvas { filter: invert(1) hue-rotate(180deg); }
   width: 28px;
   height: 28px;
   margin: -14px 0 0 -14px;
-  border: 3px solid rgba(0, 0, 0, 0.12);
-  border-top-color: var(--accent);
+  border: 3px solid rgba(15, 24, 48, 0.12);
+  border-top-color: #b0862c;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
 
+html.dark-pages .page.loading::after {
+  border-color: rgba(255, 255, 255, 0.15);
+  border-top-color: var(--star);
+}
+
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Phones: let pages go edge to edge so the lyrics are as large as possible. */
+/* Phones: pages run edge to edge so the lyrics are as large as they can be. */
 @media (max-width: 600px) {
   .pages {
-    gap: 8px;
-    padding-top: 8px;
+    gap: 10px;
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
   }
-  .page { border-radius: 0; }
-  .title { font-size: 1rem; }
-  .icon-btn, .text-btn { min-width: 38px; padding: 0 6px; }
+  .page {
+    border-radius: 0;
+    box-shadow: 0 0 0 1px rgba(255, 231, 176, 0.15);
+  }
+  .title { font-size: 1.15rem; margin: 0 4px; }
+  .icon-btn, .text-btn { min-width: 40px; padding: 0 6px; }
+  .heading { padding-top: 22px; }
+  .pages .heading { padding: 16px 16px 14px; }
+  .pages .heading .star { width: 32px; height: 35px; margin-bottom: 8px; }
+  .pages .heading h2 { font-size: 1.7rem; }
+  .pages .heading p { font-size: 1rem; margin-top: 2px; }
 }
 
 @media (max-width: 360px) {
@@ -277,13 +437,14 @@ html.night .page canvas { filter: invert(1) hue-rotate(180deg); }
 .page-indicator {
   position: fixed;
   left: 50%;
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  bottom: calc(18px + env(safe-area-inset-bottom));
   z-index: 10;
   transform: translateX(-50%);
-  padding: 6px 14px;
+  padding: 6px 16px;
   border-radius: 999px;
-  background: rgba(20, 24, 33, 0.82);
-  color: #fff;
+  background: rgba(15, 24, 48, 0.9);
+  border: 1px solid rgba(242, 201, 107, 0.35);
+  color: var(--candle);
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -293,27 +454,29 @@ html.night .page canvas { filter: invert(1) hue-rotate(180deg); }
 .page-indicator.faded { opacity: 0; }
 
 /* ---------- Status messages ---------- */
+
 .status {
-  max-width: 560px;
+  max-width: 520px;
   margin: 0 auto;
-  padding: 0 16px;
-  color: var(--muted);
+  padding: 0 20px;
+  color: var(--mist);
   text-align: center;
-  line-height: 1.5;
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  line-height: 1.55;
 }
 
-.status:not(:empty) { padding: 48px 16px; }
-.status code {
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  color: var(--fg);
-}
+.status:not(:empty) { padding: 56px 20px; }
+
+.status .star { width: 48px; height: 53px; margin: 0 auto 18px; }
+.status strong { display: block; font-weight: 400; font-size: 1.6rem; color: var(--candle); margin-bottom: 6px; }
+.status code { font-family: var(--sans); font-size: 0.9em; color: var(--candle); }
+.status a { color: var(--star); }
 
 @media print {
-  .topbar, .page-indicator { display: none !important; }
+  body::before, .topbar, .page-indicator, .pages .heading { display: none !important; }
+  html, body { background: #fff; }
   .pages { padding: 0; gap: 0; }
   .page { box-shadow: none; break-after: page; }
-  html.night .page canvas { filter: none; }
+  html.dark-pages .page canvas { filter: none; }
 }
