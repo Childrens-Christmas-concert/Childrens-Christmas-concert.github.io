@@ -71,7 +71,7 @@
 }
 
 /* With the nativity picture in place, the star and title sit below it. */
-html.has-scene { --hero-top: min(60vw, 400px); }
+html.has-scene { --hero-top: min(57vw, 500px); }
 
 * { box-sizing: border-box; }
 
@@ -123,21 +123,24 @@ body::before {
 
 /* ---------- The nativity picture ---------- */
 
-/* Sits behind the top of the page and melts into the night sky. It scrolls
-   more slowly than the page, so the programme seems to pass in front of it. */
+/* Sits behind the top of the page and melts into the night sky. It is shown
+   whole (never cropped, so no figure is cut off) and scrolls more slowly than
+   the page, so the programme seems to pass in front of it. */
 .scene {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   z-index: -1;
-  height: min(86vw, 580px);
+  width: min(100%, 870px);
+  aspect-ratio: 3 / 2;
+  margin: 0 auto;
   overflow: hidden;
   pointer-events: none;
   opacity: 0;
   transition: opacity 1.4s ease;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 42%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 42%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 64%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 64%, transparent 100%);
 }
 
 html.has-scene .scene { opacity: 1; }
@@ -147,23 +150,19 @@ html.has-scene .scene { opacity: 1; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 45%;
-  transform: translate3d(0, calc(var(--scroll) * 0.3px), 0) scale(1.08);
-  transform-origin: center top;
+  transform: translate3d(0, calc(var(--scroll) * 0.3px), 0);
 }
 
-/* On wide screens the picture is a centred panel whose sides fade out too. */
-@media (min-width: 900px) {
+/* On screens wider than the picture, its sides fade out too. */
+@media (min-width: 871px) {
   .scene {
-    max-width: 1180px;
-    margin: 0 auto;
     -webkit-mask-image:
-      linear-gradient(180deg, #000 0%, #000 42%, transparent 100%),
-      linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+      linear-gradient(180deg, #000 0%, #000 64%, transparent 100%),
+      linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
     -webkit-mask-composite: source-in;
     mask-image:
-      linear-gradient(180deg, #000 0%, #000 42%, transparent 100%),
-      linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+      linear-gradient(180deg, #000 0%, #000 64%, transparent 100%),
+      linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
     mask-composite: intersect;
   }
 }
@@ -762,7 +761,7 @@ html.following .bethlehem { padding-bottom: calc(66px + env(safe-area-inset-bott
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene img { transform: scale(1.02); }
+  .scene img { transform: none; }
   * { transition-duration: 0.01s !important; }
 }
 
