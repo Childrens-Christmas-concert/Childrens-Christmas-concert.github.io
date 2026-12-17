@@ -33,6 +33,9 @@ const els = {
   stop: $("stopFollow"),
 };
 
+/** Arabic letters need a little more line height than Latin ones. */
+const ARABIC = /[\u0600-\u06FF]/;
+
 const names = new Intl.ListFormat("en-GB", { style: "long", type: "conjunction" });
 
 // ---------------------------------------------------------------------------
@@ -44,7 +47,8 @@ const names = new Intl.ListFormat("en-GB", { style: "long", type: "conjunction" 
  *   # note                      ignored
  *   Title: Christmas Recital    page title (also "Subtitle:")
  *   Song name | A – B, C        a song and its soloists
- *   Song name | —               the whole choir (also: nothing after |, or no |)
+ *   Song name | Choir           the whole choir (also: —, nothing after |, or no |)
+ *   * Introduction | A          a part that is not a song (prayer, introduction, closing)
  */
 function parseProgramme(text) {
   const programme = { title: "", subtitle: "", songs: [] };
@@ -59,16 +63,18 @@ function parseProgramme(text) {
       continue;
     }
 
-    const bar = line.indexOf("|");
-    const title = (bar === -1 ? line : line.slice(0, bar)).trim();
-    const who = bar === -1 ? "" : line.slice(bar + 1).trim();
+    const moment = line.startsWith("*");
+    const entry = moment ? line.replace(/^\*+\s*/, "") : line;
+    const bar = entry.indexOf("|");
+    const title = (bar === -1 ? entry : entry.slice(0, bar)).trim();
+    const who = bar === -1 ? "" : entry.slice(bar + 1).trim();
     if (!title) continue;
 
-    const soloists = /^[-–—\s]*$/.test(who)
+    const soloists = /^[-–—\s]*$/.test(who) || /^(the\s+)?(full\s+)?(choir|chorale)$/i.test(who)
       ? []
       : who.split(/\s+[-–—]+\s+|\s*[,/&]\s*/).map((n) => n.trim()).filter((n) => n && !/^[-–—]+$/.test(n));
 
-    programme.songs.push({ title, soloists });
+    programme.songs.push({ title, soloists, moment });
   }
   return programme;
 }
@@ -123,26 +129,35 @@ function render() {
   const items = [];
 
   programme.songs.forEach((song, i) => {
-    if (query && !fold(song.title).includes(query) && !song.soloists.some((n) => fold(n).includes(query))) return;
+    const everyone = song.soloists.length === 0 && !song.moment;
+    if (
+      query &&
+      !fold(song.title).includes(query) &&
+      !song.soloists.some((n) => fold(n).includes(query)) &&
+      !(everyone && "full choir".includes(query))
+    ) return;
 
     const li = document.createElement("li");
-    li.className = "song";
+    li.className = song.moment ? "song moment" : "song";
     li.dataset.index = String(i);
     li.innerHTML = `<span class="num" aria-hidden="true">${i + 1}</span><svg class="spark" aria-hidden="true"><use href="#spark"/></svg>`;
 
     const h2 = document.createElement("h2");
+    if (ARABIC.test(song.title)) h2.className = "has-arabic";
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "song-btn";
     btn.dir = "auto";
-    btn.title = "Mark as the song being sung now";
+    btn.title = song.moment ? "Mark as the part happening now" : "Mark as the song being sung now";
     appendHighlighted(btn, song.title, query);
     h2.append(btn);
 
+    // A part that is not a song and names nobody (say, an interval) has no second line.
     const who = document.createElement("p");
     if (song.soloists.length === 0) {
       who.className = "who choir";
-      who.textContent = "Full choir";
+      appendHighlighted(who, "Full choir", query);
+      who.hidden = song.moment;
     } else {
       who.className = "who";
       for (const part of names.formatToParts(song.soloists)) {
@@ -220,7 +235,7 @@ function applyFollowState() {
     if (isNow && !label) {
       const p = document.createElement("p");
       p.className = "now-label";
-      p.textContent = "Now singing";
+      p.textContent = programme.songs[i].moment ? "Now" : "Now singing";
       li.querySelector("h2").after(p);
     } else if (!isNow && label) {
       label.remove();

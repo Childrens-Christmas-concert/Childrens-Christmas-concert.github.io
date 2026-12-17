@@ -408,13 +408,22 @@ html.has-scene h1 { text-shadow: 0 2px 18px rgba(7, 13, 31, 0.9); }
 
 .song h2 {
   margin: 0;
-  font-family: "Lining Digits", var(--serif);
+  font-family: "Lining Digits", "IM Fell English", var(--arabic);
   font-feature-settings: "lnum";
   font-weight: 400;
   font-size: 1.45rem;
   line-height: 1.5rem;
   color: var(--frost);
   overflow-wrap: anywhere;
+}
+
+/* Arabic song names: taller lines so the letters and their marks have room. */
+.song h2.has-arabic { line-height: 2.1rem; }
+
+/* Parts that are not songs (prayer, introduction, closing) are set in italics. */
+.song.moment h2 {
+  font-style: italic;
+  color: var(--candle);
 }
 
 /* The song name is a button; its hit area is stretched over the whole row. */

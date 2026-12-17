@@ -1,6 +1,6 @@
-# Christmas Recital programme
+# Christmas concert programme
 
-A one-page website showing the recital's songs in running order, with who sings each one.
+A one-page website showing the concert's songs in running order, with who sings each one.
 Built for phones: families can see what's next and search for their child's name.
 
 ## Changing the songs
@@ -14,14 +14,18 @@ Built for phones: families can see what's next and search for their child's name
 Each song is one line, in the order it's sung:
 
 ```
-Little Drummer Boy | Michel Akiki – Clarita Khoury
-Les anges dans nos campagnes | —
+Little Drummer Boy | Michel Akiki – Kate Massoud
+Les anges dans nos campagnes / يا رعاة | Choir
+* Introduction | Marianne Elkhoury
 ```
 
 - Put `|` between the song name and the soloists.
 - Separate several soloists with `–` or a comma. The site shows them as
   "Michel Akiki and Clarita Khoury".
-- Write `—` after the `|` (or leave it empty) when the whole choir sings. The site shows "Full choir".
+- Write `Choir` after the `|` (or `—`, or nothing) when the whole choir sings. The site shows "Full choir".
+- Start the line with `*` for a part that is not a song (prayer, introduction, closing).
+  It is shown in italics, with the people named after the `|`.
+- Song names can be in Arabic, French or English.
 - To change the order, move lines up or down. Numbers are added automatically.
 - The `Title:` and `Subtitle:` lines at the top set the heading.
 - Lines starting with `#` are notes and don't appear on the site.
