@@ -22,6 +22,8 @@ const els = {
   pulse: $("rayPulse"),
   starBtn: $("starBtn"),
   footer: $("bethlehem"),
+  band: $("band"),
+  bandList: $("bandList"),
   stable: $("stable"),
   snowToggle: $("snowToggle"),
   sceneImg: $("sceneImg"),
@@ -49,13 +51,22 @@ const names = new Intl.ListFormat("en-GB", { style: "long", type: "conjunction" 
  *   Song name | A – B, C        a song and its soloists
  *   Song name | Choir           the whole choir (also: —, nothing after |, or no |)
  *   * Introduction | A          a part that is not a song (prayer, introduction, closing)
+ *   Musician: Guitar | A – B    a musician, listed at the bottom of the page
  */
 function parseProgramme(text) {
-  const programme = { title: "", subtitle: "", songs: [] };
+  const programme = { title: "", subtitle: "", songs: [], musicians: [] };
 
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line || line.startsWith("#")) continue;
+
+    const musician = line.match(/^musicians?\s*:\s*(.*)$/i);
+    if (musician) {
+      const [instrument, who = ""] = musician[1].split("|").map((s) => s.trim());
+      const players = splitNames(who);
+      if (instrument && players.length) programme.musicians.push({ instrument, players });
+      continue;
+    }
 
     const setting = line.match(/^(title|subtitle)\s*:\s*(.*)$/i);
     if (setting) {
@@ -72,11 +83,34 @@ function parseProgramme(text) {
 
     const soloists = /^[-–—\s]*$/.test(who) || /^(the\s+)?(full\s+)?(choir|chorale)$/i.test(who)
       ? []
-      : who.split(/\s+[-–—]+\s+|\s*[,/&]\s*/).map((n) => n.trim()).filter((n) => n && !/^[-–—]+$/.test(n));
+      : splitNames(who);
 
     programme.songs.push({ title, soloists, moment });
   }
   return programme;
+}
+
+/** "A – B, C" → ["A", "B", "C"] */
+function splitNames(text) {
+  return text
+    .split(/\s+[-–—]+\s+|\s*[,/&]\s*|\s+and\s+/)
+    .map((n) => n.trim())
+    .filter((n) => n && !/^[-–—]+$/.test(n));
+}
+
+/** Fills in the musicians at the bottom of the page. */
+function renderBand() {
+  const rows = programme.musicians.map(({ instrument, players }) => {
+    const row = document.createElement("div");
+    const dt = document.createElement("dt");
+    const dd = document.createElement("dd");
+    dt.textContent = instrument;
+    dd.textContent = names.format(players);
+    row.append(dt, dd);
+    return row;
+  });
+  els.bandList.replaceChildren(...rows);
+  els.band.hidden = rows.length === 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -119,7 +153,7 @@ function appendHighlighted(parent, text, query) {
 // Rendering
 // ---------------------------------------------------------------------------
 
-let programme = { title: "", subtitle: "", songs: [] };
+let programme = { title: "", subtitle: "", songs: [], musicians: [] };
 
 /** Index of the song being sung now while following along, or null. */
 let current = null;
@@ -429,6 +463,7 @@ if (programme.title) {
   document.title = programme.title;
 }
 els.subtitle.textContent = programme.subtitle;
+renderBand();
 if (!els.status.textContent && programme.songs.length === 0) {
   els.status.textContent = "No songs yet. Add them to songs.txt, one per line.";
 }

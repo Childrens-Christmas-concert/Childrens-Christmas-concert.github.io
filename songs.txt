@@ -43,3 +43,15 @@ O Holy Night | Paul Al Mallah – Rena Makhlouf
 * Closing | Père Semaan Abou Abdo – Père Roy Abdallah
 Vive le vent | Rita Baytar
 Feliz Navidad | Choir
+
+# ---------------------------------------------------------------------
+#  The musicians, shown at the bottom of the page, one line each:
+#
+#      Musician: Instrument | Name – Name
+# ---------------------------------------------------------------------
+
+Musician: Guitar | Charbel Ziade – Laeticia Massoud
+Musician: Derbake | Kevin Tanasi
+Musician: Piano | Rita Saliba
+Musician: Daff | Charbel Saade
+Musician: Violin | Christa Zakka

@@ -28,6 +28,8 @@ Les anges dans nos campagnes / يا رعاة | Choir
 - Song names can be in Arabic, French or English.
 - To change the order, move lines up or down. Numbers are added automatically.
 - The `Title:` and `Subtitle:` lines at the top set the heading.
+- `Musician: Guitar | Charbel Ziade – Laeticia Massoud` lines list the musicians at the
+  bottom of the page, in the order written.
 - Lines starting with `#` are notes and don't appear on the site.
 
 ## Features

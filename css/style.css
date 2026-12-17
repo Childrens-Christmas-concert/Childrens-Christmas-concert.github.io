@@ -719,6 +719,53 @@ html.following .bethlehem { padding-bottom: calc(66px + env(safe-area-inset-bott
   .greeting { flex-direction: row; justify-content: center; align-items: baseline; gap: 34px; }
 }
 
+/* The musicians, under the greeting. */
+.band {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 22px 20px 6px;
+  text-align: center;
+}
+
+.band h2 {
+  margin: 0 0 12px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.2rem;
+  color: var(--star);
+}
+
+/* A little star on each side of the heading. */
+.band h2::before,
+.band h2::after {
+  content: "✦";
+  display: inline-block;
+  margin: 0 10px;
+  font-style: normal;
+  font-size: 0.7em;
+  vertical-align: 0.15em;
+  opacity: 0.7;
+}
+
+.band dl { margin: 0; }
+
+.band div { padding: 5px 0; }
+
+.band dt {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.02rem;
+  color: var(--mist);
+}
+
+.band dd {
+  margin: 1px 0 0;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--candle);
+}
+
 /* The link to the Instagram page, under the greeting. */
 .follow {
   margin: 0;
